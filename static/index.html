@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>User Manager</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="User Manager home">
+        <span class="brand-mark" aria-hidden="true">U</span>
+        <span>User Manager</span>
+      </a>
+      <nav aria-label="Page navigation">
+        <a href="#user-form">Add a user</a>
+        <a href="#user-list">User list</a>
+      </nav>
+    </header>
+
+    <main class="page-layout">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">SIMPLE USER DIRECTORY</p>
+        <h1 id="page-title">Manage your users</h1>
+        <p class="intro-copy">Create, update, and remove user records from one place.</p>
+      </section>
+
+      <section class="panel form-panel" id="user-form" aria-labelledby="form-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">USER DETAILS</p>
+            <h2 id="form-title">Add a user</h2>
+          </div>
+          <span class="step-badge" aria-hidden="true">01</span>
+        </div>
+
+        <form id="user-form-element">
+          <input id="user-id" name="id" type="hidden">
+          <div class="form-grid">
+            <label>
+              First name
+              <input id="firstname" name="firstname" type="text" maxlength="100" autocomplete="given-name" placeholder="e.g. Ada" required>
+            </label>
+            <label>
+              Last name
+              <input id="lastname" name="lastname" type="text" maxlength="100" autocomplete="family-name" placeholder="e.g. Lovelace" required>
+            </label>
+            <label class="full-width">
+              Email address
+              <input id="emailId" name="emailId" type="email" maxlength="255" autocomplete="email" placeholder="ada@example.com" required>
+            </label>
+            <label class="full-width">
+              Password
+              <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters" required>
+              <span class="field-hint" id="password-hint">Passwords are securely hashed and never shown in the user list.</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" id="submit-button" type="submit">Add user</button>
+            <button class="button button-secondary" id="cancel-button" type="button" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="status-message" id="status-message" role="status" aria-live="polite"></div>
+
+      <section class="panel list-panel" id="user-list" aria-labelledby="list-title">
+        <div class="section-heading list-heading">
+          <div>
+            <p class="eyebrow">YOUR DIRECTORY</p>
+            <h2 id="list-title">Users <span class="count-badge" id="user-count">0</span></h2>
+          </div>
+          <button class="button button-secondary refresh-button" id="refresh-button" type="button">
+            Refresh list
+          </button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">First name</th>
+                <th scope="col">Last name</th>
+                <th scope="col">Email address</th>
+                <th scope="col" class="actions-heading">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="user-rows">
+              <tr><td class="empty-state" colspan="4">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <footer>Passwords are protected. Your user list stays on this page.</footer>
+    </main>
+  </body>
+</html>
