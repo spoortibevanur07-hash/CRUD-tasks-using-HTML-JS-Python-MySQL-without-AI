@@ -1,38 +1,119 @@
-# User CRUD - FastAPI, MySQL, HTML, CSS, and JavaScript
+# Full-Stack User CRUD Application
 
-A small, beginner-friendly REST API project with a single-page interface. You can
-create, view, edit, and delete users without navigating away from the page.
+A beginner-friendly full-stack application for creating, viewing, editing, and
+deleting users. The browser UI communicates with a FastAPI REST API, and MySQL
+stores the records.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | HTML5, CSS3, JavaScript (Fetch API) |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | MySQL |
+| Validation | Pydantic |
+| Password security | pwdlib with Argon2 |
+| Environment settings | python-dotenv |
+| Database driver | mysql-connector-python |
 
 ## Features
 
-- FastAPI serves the page and the `/api/users` REST endpoints.
-- MySQL database: `crud python`; table: `users`.
-- The table has an `id` primary key for selecting records, as well as the
-  requested `firstname`, `lastname`, `emailId`, and `password` columns.
-- Passwords are hashed before they are stored and are never included in API
-  responses.
-- The app creates the `users` table on the first database request. The
-  single-page interface can still load while MySQL is stopped or unconfigured.
-- Both slash and no-slash forms of the API URLs are supported without redirecting.
+- Responsive single-page user form and table
+- Create, read, update, and delete operations
+- FastAPI request and response validation
+- Unique email addresses
+- Secure password hashing; plaintext passwords are never returned by the API
+- Automatic `users` table creation
+- Interactive API documentation through Swagger UI
+- Clear validation and database error messages
+- Support for API URLs with or without a trailing slash
 
-## Requirements
+## Project Structure
 
+```text
+.
+|-- main.py               # FastAPI application, routes, models, and database logic
+|-- requirements.txt      # Python dependencies
+|-- .env                  # Local database credentials (not committed)
+|-- .env.example          # Safe environment variable template
+|-- static/
+|   |-- index.html        # User management page
+|   |-- app.js            # Fetch API requests and UI behavior
+|   `-- styles.css        # Responsive page styling
+|-- README.md             # Installation and implementation guide
+`-- INTERVIEW_QA.md       # Project and Python full-stack interview guide
+```
+
+## Prerequisites
+
+- Windows 10/11
 - Python 3.10 or newer
 - MySQL Server 8.0 or newer
+- PowerShell
+- A MySQL client such as MySQL Workbench or XAMPP
 
-## 1. Create the MySQL database
+Check Python and pip:
 
-Start MySQL and connect with a MySQL client, such as MySQL Workbench. Run:
+```powershell
+py --version
+py -m pip --version
+```
+
+## Installation
+
+### 1. Download or clone the project
+
+```powershell
+git clone <repository-url>
+cd CRUD-tasks-using-HTML-JS-Python-MySQL-without-AI
+```
+
+If the project is already open in VS Code, open a terminal in the project
+folder.
+
+### 2. Create a virtual environment
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+The virtual environment can also be used without activation:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 3. Install dependencies
+
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+Installed dependencies include FastAPI, Uvicorn, MySQL Connector, python-dotenv,
+Pydantic support, and the pwdlib Argon2 password-hashing package.
+
+### 4. Create the MySQL database
+
+Start MySQL, open MySQL Workbench or the MySQL terminal, and run:
 
 ```sql
 CREATE DATABASE `crud python`;
 ```
 
-The database name contains a space, so keep the backticks. On startup, the app
-creates this table if it does not already exist:
+The space in `crud python` requires backticks. The application creates the
+`users` table when it receives its first database request.
 
 ```sql
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     firstname VARCHAR(100) NOT NULL,
     lastname VARCHAR(100) NOT NULL,
@@ -41,36 +122,15 @@ CREATE TABLE users (
 );
 ```
 
-The additional `id` column is used by the API to identify a user when editing
-or deleting it. Do not store plaintext passwords in this table.
+### 5. Configure environment variables
 
-## 2. Configure the project
-
-Open PowerShell in the project directory. Create and activate a virtual
-environment, then install the dependencies:
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-If PowerShell prevents activation, either allow it for the current terminal
-with `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate
-again, or run the environment's Python directly:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and set the connection values to match your
-MySQL installation:
+Copy the template:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env`:
+Update `.env` with the local MySQL credentials:
 
 ```dotenv
 MYSQL_HOST=localhost
@@ -80,81 +140,271 @@ MYSQL_PASSWORD=your_mysql_password
 MYSQL_DATABASE=crud python
 ```
 
-`MYSQL_DATABASE` must remain `crud python` unless you also create and configure
-a database with a different name. Do not commit your `.env` file.
-
-For a local XAMPP installation that still uses its default `root` account with
-no password, set `MYSQL_USER=root` and leave the password value empty:
+For a local XAMPP MySQL account that has no password:
 
 ```dotenv
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
 MYSQL_USER=root
 MYSQL_PASSWORD=
+MYSQL_DATABASE=crud python
 ```
 
-This blank-password setting is for local development only. Do not use it for a
-deployed application.
+Never commit `.env`. It is already excluded by `.gitignore`. Use a dedicated,
+least-privilege MySQL account for deployed environments; do not use a
+blank-password or root account.
 
-## 3. Run the app
+## Running the Application
 
-From the project directory with the virtual environment active:
+With the virtual environment active:
 
 ```powershell
 python -m uvicorn main:app --reload
 ```
 
-Open <http://127.0.0.1:8000/> in your browser. The single page contains the
-user form and user list. The API documentation is available at
-<http://127.0.0.1:8000/docs>.
+Open:
 
-To stop the server, press `Ctrl+C` in PowerShell.
+- Application: <http://127.0.0.1:8000/>
+- Swagger UI: <http://127.0.0.1:8000/docs>
+- Alternative documentation: <http://127.0.0.1:8000/redoc>
+
+Stop the server with `Ctrl+C`.
+
+To use another port:
+
+```powershell
+python -m uvicorn main:app --reload --port 8001
+```
+
+## How the Application Works
+
+```text
+Browser -> HTML/CSS/JavaScript -> Fetch API -> FastAPI route
+        -> Pydantic validation -> MySQL Connector -> MySQL
+        -> JSON response -> JavaScript rendering
+```
+
+### Frontend request flow
+
+1. `index.html` loads the form and user table.
+2. `app.js` calls `/api/users` when the page loads.
+3. JavaScript sends JSON through `fetch()` for create and update operations.
+4. The table is rerendered after create, update, delete, or refresh actions.
+5. API errors are displayed in the status area.
+
+### Backend request flow
+
+1. `main.py` creates the FastAPI application.
+2. Pydantic validates request bodies.
+3. `get_connection()` opens MySQL and ensures the table exists.
+4. Route functions execute parameterized SQL.
+5. Pydantic serializes public `UserResponse` data.
+6. Password hashes are never included in responses.
 
 ## REST API
 
-All endpoints use JSON. For example, a create request has this shape:
+All write endpoints use JSON.
+
+| Method | URL | Success status | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/users` | `200` | List all users |
+| `GET` | `/api/users/{id}` | `200` | Get one user |
+| `POST` | `/api/users` | `201` | Create a user |
+| `PUT` | `/api/users/{id}` | `200` | Update a user |
+| `DELETE` | `/api/users/{id}` | `204` | Delete a user |
+
+The leading route does not redirect to trailing-slash variants. Both forms are
+accepted.
+
+### Create user example
+
+Request:
+
+```http
+POST /api/users
+Content-Type: application/json
+```
 
 ```json
 {
   "firstname": "Ada",
   "lastname": "Lovelace",
   "emailId": "ada@example.com",
-  "password": "choose-a-password"
+  "password": "strong-password"
 }
 ```
 
-| Method | URL | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/users` | List users |
-| `GET` | `/api/users/{id}` | Get one user |
-| `POST` | `/api/users` | Create a user |
-| `PUT` | `/api/users/{id}` | Replace a user's details |
-| `DELETE` | `/api/users/{id}` | Delete a user |
+PowerShell:
 
-Each endpoint also accepts a trailing slash. User responses contain `id`,
-`firstname`, `lastname`, and `emailId`; they never contain the password or its
-hash. Email addresses must be unique. Editing a user requires entering a new
-password.
+```powershell
+$body = @{
+    firstname = "Ada"
+    lastname = "Lovelace"
+    emailId = "ada@example.com"
+    password = "strong-password"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/users" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+Response:
+
+```json
+{
+  "id": 1,
+  "firstname": "Ada",
+  "lastname": "Lovelace",
+  "emailId": "ada@example.com"
+}
+```
+
+### List users example
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users" -Method Get
+```
+
+### Get one user example
+
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/users/1" -Method Get
+```
+
+### Update user example
+
+```powershell
+$body = @{
+    firstname = "Augusta Ada"
+    lastname = "Lovelace"
+    emailId = "ada@example.com"
+    password = "new-strong-password"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/users/1" `
+  -Method Put `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+Editing always requires a new password in the current implementation.
+
+### Delete user example
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/api/users/1" `
+  -Method Delete
+```
+
+Successful deletion returns status `204 No Content` and no response body.
+
+## Implementation Snippets
+
+### FastAPI route
+
+```python
+@app.get("/api/users", response_model=list[UserResponse])
+def list_users(connection=Depends(get_connection)):
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT id, firstname, lastname, emailId FROM users ORDER BY id"
+    )
+    users = cursor.fetchall()
+    cursor.close()
+    return users
+```
+
+### Pydantic validation
+
+```python
+class UserInput(BaseModel):
+    firstname: str = Field(min_length=1, max_length=100)
+    lastname: str = Field(min_length=1, max_length=100)
+    emailId: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+```
+
+### Parameterized SQL
+
+```python
+cursor.execute(
+    "SELECT id, firstname, lastname, emailId "
+    "FROM users WHERE id = %s",
+    (user_id,),
+)
+```
+
+Parameterized queries pass values separately from SQL text, reducing SQL
+injection risk. Never build SQL by concatenating user input.
+
+### Password hashing
+
+```python
+password_hasher = PasswordHash.recommended()
+hashed_password = password_hasher.hash(user.password)
+```
+
+### Frontend Fetch API
+
+```javascript
+async function request(url, options = {}) {
+  const response = await fetch(url, options);
+  const result = response.status === 204 ? null : await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.detail || "The request could not be completed.");
+  }
+
+  return result;
+}
+```
+
+## Database Inspection
+
+List records without password values:
+
+```sql
+USE `crud python`;
+SELECT id, firstname, lastname, emailId FROM users;
+```
+
+Inspect the table definition:
+
+```sql
+DESCRIBE users;
+```
 
 ## Troubleshooting
 
-- **Cannot connect to MySQL:** Make sure MySQL is running and that the host,
-  port, username, and password in `.env` are correct.
-- **`ERR_CONNECTION_REFUSED` at `127.0.0.1:8000`:** The FastAPI server is not
-  running. In PowerShell, change to the project directory, activate `.venv`,
-  then run `python -m uvicorn main:app --reload`. Keep that window open and
-  wait for `Uvicorn running on http://127.0.0.1:8000` before opening the URL.
-  If the server reports that port 8000 is in use, use the alternate-port
-  command below and open its matching URL.
-- **Unknown database:** Create the database using the SQL in step 1 and check
-  that `MYSQL_DATABASE` matches exactly.
-- **Access denied:** Grant the configured MySQL user permission to create and
-  modify tables in `crud python`, or use a MySQL account that has those
-  permissions.
-- **MySQL error 1045:** MySQL rejected the username or password in `.env`.
-  Verify that the same account can connect with MySQL Workbench or the MySQL
-  command-line client, then restart Uvicorn after changing `.env`.
-- **MySQL error 1049:** Create the `crud python` database and check that
-  `MYSQL_DATABASE` in `.env` matches exactly.
-- **Port 8000 is in use:** Start Uvicorn on another port, for example
-  `python -m uvicorn main:app --reload --port 8001`, and open the matching URL.
-- **A user cannot be saved:** Check the message shown on the page. Email
-  addresses must be unique, and passwords must contain at least 8 characters.
+| Problem | Solution |
+| --- | --- |
+| Cannot connect to MySQL | Start MySQL and verify host, port, username, password, and database name |
+| Error 1045 | Credentials are rejected; verify MySQL login values in `.env` |
+| Error 1049 | Create `crud python` or correct `MYSQL_DATABASE` |
+| Access denied | Grant the application account table permissions |
+| Port 8000 is busy | Run Uvicorn with `--port 8001` |
+| Duplicate email | Use a different `emailId`; the table column is unique |
+| Password rejected | Enter at least 8 characters |
+| No users appear | Check MySQL, refresh the list, and inspect browser developer tools |
+| `ModuleNotFoundError` | Activate `.venv` and run `pip install -r requirements.txt` |
+| PowerShell activation blocked | Use the process-level execution policy command above |
+
+## Security Notes
+
+- Keep database credentials in `.env`.
+- Do not log or return password hashes.
+- Use HTTPS and authentication in production.
+- Replace blank-password local credentials before deployment.
+- Use the least-privilege database account needed by the application.
+- Add rate limiting, CORS rules, security headers, and authorization as the
+  project grows.
+
+## Related Documentation
+
+See [INTERVIEW_QA.md](./INTERVIEW_QA.md) for project-specific and commonly asked
+Python full-stack interview questions and model answers.
